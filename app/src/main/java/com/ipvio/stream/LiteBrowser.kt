@@ -23,6 +23,21 @@ fun LiteBrowser() {
     LaunchedEffect(Unit) {
         movieCats = PlaylistStore.liteCats(ctx, true)
         seriesCats = PlaylistStore.liteCats(ctx, false)
+        // NEONGRID: load movies automatically on open - the last category used, or a default movie category.
+        if (PlaylistStore.liteVod.isEmpty() && !PlaylistStore.liteBusy) {
+            val last = PlaylistStore.liteLast(ctx)
+            when {
+                last != null && last.first && last.second in movieCats -> PlaylistStore.liteLoad(ctx, true, last.second, movieCats)
+                last != null && !last.first && last.second in seriesCats -> PlaylistStore.liteLoad(ctx, false, last.second, seriesCats)
+                else -> {
+                    val pick = movieCats.entries
+                        .filterNot { it.value.contains("adult", true) || it.value.contains("xxx", true) }
+                        .sortedWith(compareBy({ !it.value.startsWith("Movie", true) }, { it.value.lowercase() }))
+                        .firstOrNull()
+                    if (pick != null) PlaylistStore.liteLoad(ctx, true, pick.key, movieCats)
+                }
+            }
+        }
     }
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, top = 24.dp, end = 24.dp)) {
         Text("Lite mode: choose a category to load movies or series", color = Tok.TextHi, fontSize = 16.sp)

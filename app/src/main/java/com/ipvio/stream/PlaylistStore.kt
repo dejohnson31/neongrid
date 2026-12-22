@@ -819,6 +819,13 @@ object PlaylistStore {
         runCatching { xtreamApi().liteCategories(a, movies) }.getOrDefault(emptyMap())
     }
 
+    /** Last category the viewer opened in Lite mode: (isMovies, categoryId), or null. */
+    fun liteLast(c: Context): Pair<Boolean, String>? {
+        val p = c.getSharedPreferences("neongrid_lite", Context.MODE_PRIVATE)
+        val id = p.getString("last_cat", null) ?: return null
+        return p.getBoolean("last_movies", true) to id
+    }
+
     suspend fun liteLoad(c: Context, movies: Boolean, catId: String, cats: Map<String, String>) {
         val a = liteAcct(c) ?: return
         liteBusy = true
@@ -832,6 +839,9 @@ object PlaylistStore {
             }
             liteVod = items
             liteLabel = cats[catId]
+            // NEONGRID: remember this choice so it loads automatically next time the app opens
+            c.getSharedPreferences("neongrid_lite", Context.MODE_PRIVATE).edit()
+                .putString("last_cat", catId).putBoolean("last_movies", movies).apply()
             rebuild(c)
         } finally { liteBusy = false }
     }
