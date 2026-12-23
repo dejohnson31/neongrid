@@ -142,6 +142,11 @@ fun MenuIcon(id: Int, color: Color, modifier: Modifier = Modifier) {
                 p.close()
                 drawPath(p, color, style = sw)
             }
+            12 -> { // Classic Cartoons: old TV set with antennas
+                drawRoundRect(color, topLeft = Offset(.12f * s, .34f * s), size = Size(.76f * s, .54f * s),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(.1f * s), style = sw)
+                line(.5f, .34f, .32f, .1f); line(.5f, .34f, .68f, .1f)
+            }
             else -> {
                 for (y in listOf(.26f, .5f, .74f)) line(.12f, y, .88f, y)
             }

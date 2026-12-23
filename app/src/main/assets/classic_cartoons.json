@@ -1,0 +1,1118 @@
+{
+ "version": 1,
+ "note": "Classic cartoons, 1970s-1990s (a few late-60s staples that aired through the 70s are grouped as Classics). Titles and first-air or release years only: nothing is hosted; the app shows only titles found in the user's own playlists. Key 'movies' kept for the shared parser; entries may be series.",
+ "categories": {
+  "SAT": "Saturday Morning",
+  "ACT": "Action & Adventure",
+  "COM": "Comedy & Slapstick",
+  "FAM": "Family & Friends",
+  "AFT": "After-School Favorites",
+  "SUP": "Superheroes",
+  "TOY": "Toys to TV",
+  "MOV": "Cartoon Movies"
+ },
+ "movies": [
+  {
+   "t": "Scooby-Doo, Where Are You!",
+   "y": 1969,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "The Pink Panther Show",
+   "y": 1969,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Josie and the Pussycats",
+   "y": 1970,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "The Jackson 5ive",
+   "y": 1971,
+   "c": [
+    "SAT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Fat Albert and the Cosby Kids",
+   "y": 1972,
+   "c": [
+    "SAT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The New Scooby-Doo Movies",
+   "y": 1972,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Schoolhouse Rock!",
+   "y": 1973,
+   "c": [
+    "SAT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Super Friends",
+   "y": 1973,
+   "c": [
+    "SAT",
+    "SUP"
+   ]
+  },
+  {
+   "t": "Hong Kong Phooey",
+   "y": 1974,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Speed Buggy",
+   "y": 1973,
+   "c": [
+    "SAT"
+   ]
+  },
+  {
+   "t": "The Pink Panther",
+   "y": 1993,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Jabberjaw",
+   "y": 1976,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "The Bugs Bunny/Road Runner Show",
+   "y": 1978,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Captain Caveman and the Teen Angels",
+   "y": 1977,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Laff-A-Lympics",
+   "y": 1977,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Challenge of the Superfriends",
+   "y": 1978,
+   "c": [
+    "SAT",
+    "SUP"
+   ]
+  },
+  {
+   "t": "The Flintstones",
+   "y": 1960,
+   "c": [
+    "COM",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Jetsons",
+   "y": 1962,
+   "c": [
+    "COM",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Battle of the Planets",
+   "y": 1978,
+   "c": [
+    "ACT"
+   ]
+  },
+  {
+   "t": "Star Blazers",
+   "y": 1979,
+   "c": [
+    "ACT"
+   ]
+  },
+  {
+   "t": "The Plastic Man Comedy/Adventure Show",
+   "y": 1979,
+   "c": [
+    "SAT",
+    "SUP"
+   ]
+  },
+  {
+   "t": "Spider-Man and His Amazing Friends",
+   "y": 1981,
+   "c": [
+    "SAT",
+    "SUP"
+   ]
+  },
+  {
+   "t": "The Smurfs",
+   "y": 1981,
+   "c": [
+    "SAT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Pac-Man",
+   "y": 1982,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Dungeons & Dragons",
+   "y": 1983,
+   "c": [
+    "SAT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Alvin and the Chipmunks",
+   "y": 1983,
+   "c": [
+    "SAT",
+    "FAM",
+    "COM"
+   ]
+  },
+  {
+   "t": "He-Man and the Masters of the Universe",
+   "y": 1983,
+   "c": [
+    "AFT",
+    "ACT",
+    "TOY"
+   ]
+  },
+  {
+   "t": "Inspector Gadget",
+   "y": 1983,
+   "c": [
+    "AFT",
+    "COM"
+   ]
+  },
+  {
+   "t": "G.I. Joe: A Real American Hero",
+   "y": 1983,
+   "c": [
+    "AFT",
+    "ACT",
+    "TOY"
+   ]
+  },
+  {
+   "t": "Fraggle Rock",
+   "y": 1983,
+   "c": [
+    "FAM"
+   ]
+  },
+  {
+   "t": "Muppet Babies",
+   "y": 1984,
+   "c": [
+    "SAT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Transformers",
+   "y": 1984,
+   "c": [
+    "AFT",
+    "ACT",
+    "TOY"
+   ]
+  },
+  {
+   "t": "Voltron",
+   "y": 1984,
+   "c": [
+    "AFT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Jem",
+   "y": 1985,
+   "c": [
+    "AFT",
+    "TOY"
+   ]
+  },
+  {
+   "t": "ThunderCats",
+   "y": 1985,
+   "c": [
+    "AFT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "She-Ra: Princess of Power",
+   "y": 1985,
+   "c": [
+    "AFT",
+    "ACT",
+    "TOY"
+   ]
+  },
+  {
+   "t": "Care Bears",
+   "y": 1985,
+   "c": [
+    "FAM",
+    "TOY"
+   ]
+  },
+  {
+   "t": "The Super Powers Team: Galactic Guardians",
+   "y": 1985,
+   "c": [
+    "SAT",
+    "SUP"
+   ]
+  },
+  {
+   "t": "Disney's Adventures of the Gummi Bears",
+   "y": 1985,
+   "c": [
+    "AFT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Real Ghostbusters",
+   "y": 1986,
+   "c": [
+    "SAT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Silverhawks",
+   "y": 1986,
+   "c": [
+    "AFT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "M.A.S.K.",
+   "y": 1985,
+   "c": [
+    "AFT",
+    "ACT",
+    "TOY"
+   ]
+  },
+  {
+   "t": "My Little Pony",
+   "y": 1986,
+   "c": [
+    "FAM",
+    "TOY"
+   ]
+  },
+  {
+   "t": "Teenage Mutant Ninja Turtles",
+   "y": 1987,
+   "c": [
+    "AFT",
+    "ACT",
+    "SUP",
+    "TOY"
+   ]
+  },
+  {
+   "t": "DuckTales",
+   "y": 1987,
+   "c": [
+    "AFT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "BraveStarr",
+   "y": 1987,
+   "c": [
+    "AFT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Garfield and Friends",
+   "y": 1988,
+   "c": [
+    "SAT",
+    "COM"
+   ]
+  },
+  {
+   "t": "The New Adventures of Winnie the Pooh",
+   "y": 1988,
+   "c": [
+    "FAM"
+   ]
+  },
+  {
+   "t": "Chip 'n Dale Rescue Rangers",
+   "y": 1989,
+   "c": [
+    "AFT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Captain N: The Game Master",
+   "y": 1989,
+   "c": [
+    "SAT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "The Super Mario Bros. Super Show!",
+   "y": 1989,
+   "c": [
+    "AFT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Tiny Toon Adventures",
+   "y": 1990,
+   "c": [
+    "AFT",
+    "COM"
+   ]
+  },
+  {
+   "t": "TaleSpin",
+   "y": 1990,
+   "c": [
+    "AFT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Captain Planet and the Planeteers",
+   "y": 1990,
+   "c": [
+    "SAT",
+    "SUP"
+   ]
+  },
+  {
+   "t": "Bobby's World",
+   "y": 1990,
+   "c": [
+    "SAT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Darkwing Duck",
+   "y": 1991,
+   "c": [
+    "AFT",
+    "SUP",
+    "COM"
+   ]
+  },
+  {
+   "t": "Doug",
+   "y": 1991,
+   "c": [
+    "FAM"
+   ]
+  },
+  {
+   "t": "Rugrats",
+   "y": 1991,
+   "c": [
+    "FAM",
+    "COM"
+   ]
+  },
+  {
+   "t": "The Ren & Stimpy Show",
+   "y": 1991,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "X-Men",
+   "y": 1992,
+   "c": [
+    "SAT",
+    "SUP",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Batman: The Animated Series",
+   "y": 1992,
+   "c": [
+    "AFT",
+    "SUP",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Goof Troop",
+   "y": 1992,
+   "c": [
+    "AFT",
+    "COM",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Sonic the Hedgehog",
+   "y": 1993,
+   "c": [
+    "SAT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Animaniacs",
+   "y": 1993,
+   "c": [
+    "AFT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Rocko's Modern Life",
+   "y": 1993,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Biker Mice from Mars",
+   "y": 1993,
+   "c": [
+    "SAT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Gargoyles",
+   "y": 1994,
+   "c": [
+    "AFT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Spider-Man",
+   "y": 1994,
+   "c": [
+    "SAT",
+    "SUP"
+   ]
+  },
+  {
+   "t": "Aaahh!!! Real Monsters",
+   "y": 1994,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "The Tick",
+   "y": 1994,
+   "c": [
+    "SAT",
+    "SUP",
+    "COM"
+   ]
+  },
+  {
+   "t": "Iron Man",
+   "y": 1994,
+   "c": [
+    "SUP"
+   ]
+  },
+  {
+   "t": "Fantastic Four",
+   "y": 1994,
+   "c": [
+    "SUP"
+   ]
+  },
+  {
+   "t": "ReBoot",
+   "y": 1994,
+   "c": [
+    "ACT"
+   ]
+  },
+  {
+   "t": "Pinky and the Brain",
+   "y": 1995,
+   "c": [
+    "AFT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Freakazoid!",
+   "y": 1995,
+   "c": [
+    "AFT",
+    "SUP",
+    "COM"
+   ]
+  },
+  {
+   "t": "Timon & Pumbaa",
+   "y": 1995,
+   "c": [
+    "AFT",
+    "COM"
+   ]
+  },
+  {
+   "t": "Dexter's Laboratory",
+   "y": 1996,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Hey Arnold!",
+   "y": 1996,
+   "c": [
+    "FAM"
+   ]
+  },
+  {
+   "t": "Arthur",
+   "y": 1996,
+   "c": [
+    "FAM"
+   ]
+  },
+  {
+   "t": "Jumanji",
+   "y": 1996,
+   "c": [
+    "ACT"
+   ]
+  },
+  {
+   "t": "Superman: The Animated Series",
+   "y": 1996,
+   "c": [
+    "AFT",
+    "SUP"
+   ]
+  },
+  {
+   "t": "Johnny Bravo",
+   "y": 1997,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Cow and Chicken",
+   "y": 1997,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "I Am Weasel",
+   "y": 1997,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Pepper Ann",
+   "y": 1997,
+   "c": [
+    "FAM"
+   ]
+  },
+  {
+   "t": "Recess",
+   "y": 1997,
+   "c": [
+    "SAT",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Angry Beavers",
+   "y": 1997,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Men in Black: The Series",
+   "y": 1997,
+   "c": [
+    "ACT"
+   ]
+  },
+  {
+   "t": "Extreme Ghostbusters",
+   "y": 1997,
+   "c": [
+    "ACT"
+   ]
+  },
+  {
+   "t": "Spawn",
+   "y": 1997,
+   "c": [
+    "SUP"
+   ]
+  },
+  {
+   "t": "The Wild Thornberrys",
+   "y": 1998,
+   "c": [
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Powerpuff Girls",
+   "y": 1998,
+   "c": [
+    "SUP",
+    "COM"
+   ]
+  },
+  {
+   "t": "CatDog",
+   "y": 1998,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Godzilla: The Series",
+   "y": 1998,
+   "c": [
+    "ACT"
+   ]
+  },
+  {
+   "t": "Batman Beyond",
+   "y": 1999,
+   "c": [
+    "AFT",
+    "SUP",
+    "ACT"
+   ]
+  },
+  {
+   "t": "SpongeBob SquarePants",
+   "y": 1999,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Ed, Edd n Eddy",
+   "y": 1999,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Courage the Cowardly Dog",
+   "y": 1999,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Pokémon",
+   "y": 1997,
+   "c": [
+    "AFT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Dragon Ball Z",
+   "y": 1989,
+   "c": [
+    "AFT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "Sailor Moon",
+   "y": 1992,
+   "c": [
+    "AFT",
+    "ACT"
+   ]
+  },
+  {
+   "t": "The Simpsons",
+   "y": 1989,
+   "c": [
+    "COM",
+    "FAM"
+   ]
+  },
+  {
+   "t": "King of the Hill",
+   "y": 1997,
+   "c": [
+    "COM",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Beavis and Butt-Head",
+   "y": 1993,
+   "c": [
+    "COM"
+   ]
+  },
+  {
+   "t": "Charlotte's Web",
+   "y": 1973,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Robin Hood",
+   "y": 1973,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Many Adventures of Winnie the Pooh",
+   "y": 1977,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Rescuers",
+   "y": 1977,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Fox and the Hound",
+   "y": 1981,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Secret of NIMH",
+   "y": 1982,
+   "c": [
+    "MOV"
+   ]
+  },
+  {
+   "t": "The Last Unicorn",
+   "y": 1982,
+   "c": [
+    "MOV"
+   ]
+  },
+  {
+   "t": "The Transformers: The Movie",
+   "y": 1986,
+   "c": [
+    "MOV",
+    "ACT",
+    "TOY"
+   ]
+  },
+  {
+   "t": "An American Tail",
+   "y": 1986,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Great Mouse Detective",
+   "y": 1986,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Land Before Time",
+   "y": 1988,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Oliver & Company",
+   "y": 1988,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Who Framed Roger Rabbit",
+   "y": 1988,
+   "c": [
+    "MOV",
+    "COM"
+   ]
+  },
+  {
+   "t": "All Dogs Go to Heaven",
+   "y": 1989,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Little Mermaid",
+   "y": 1989,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "DuckTales the Movie: Treasure of the Lost Lamp",
+   "y": 1990,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Beauty and the Beast",
+   "y": 1991,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Aladdin",
+   "y": 1992,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "FernGully: The Last Rainforest",
+   "y": 1992,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Batman: Mask of the Phantasm",
+   "y": 1993,
+   "c": [
+    "MOV",
+    "SUP",
+    "ACT"
+   ]
+  },
+  {
+   "t": "The Nightmare Before Christmas",
+   "y": 1993,
+   "c": [
+    "MOV"
+   ]
+  },
+  {
+   "t": "The Lion King",
+   "y": 1994,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "A Goofy Movie",
+   "y": 1995,
+   "c": [
+    "MOV",
+    "COM",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Toy Story",
+   "y": 1995,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Pocahontas",
+   "y": 1995,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Space Jam",
+   "y": 1996,
+   "c": [
+    "MOV",
+    "COM"
+   ]
+  },
+  {
+   "t": "The Hunchback of Notre Dame",
+   "y": 1996,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Hercules",
+   "y": 1997,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Anastasia",
+   "y": 1997,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Mulan",
+   "y": 1998,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Rugrats Movie",
+   "y": 1998,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "A Bug's Life",
+   "y": 1998,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Prince of Egypt",
+   "y": 1998,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "The Iron Giant",
+   "y": 1999,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Tarzan",
+   "y": 1999,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  },
+  {
+   "t": "Toy Story 2",
+   "y": 1999,
+   "c": [
+    "MOV",
+    "FAM"
+   ]
+  }
+ ]
+}

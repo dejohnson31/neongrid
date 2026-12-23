@@ -47,10 +47,10 @@ object BlackCinemaLogic {
      * year within +-1 (providers are often off by one). An item without a year only counts when it is the single candidate.
      * An exact year wins over +-1. Per entry the first hit in playlist order is used (the main playlist comes first).
      */
-    fun match(catalog: List<Entry>, movies: List<Item>): List<Match> {
+    fun match(catalog: List<Entry>, movies: List<Item>, kinds: Set<Kind> = setOf(Kind.MOVIE)): List<Match> {
         val byTitle = HashMap<String, MutableList<Item>>()
         for (m in movies) {
-            if (m.kind != Kind.MOVIE) continue
+            if (m.kind !in kinds) continue
             val k = MatchLogic.norm(MatchLogic.searchTitle(m.title))
             if (k.isNotEmpty()) byTitle.getOrPut(k) { ArrayList() }.add(m)
         }
