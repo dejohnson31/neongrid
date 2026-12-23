@@ -48,7 +48,12 @@ open class BlockLayout(private val prefName: String, val blocks: List<LayoutBloc
     private fun normalize(l: List<String>): List<String> {
         val out = ArrayList<String>()
         for (id in l) if (id != fixedId && block(id) != null && id !in out) out.add(id)
-        for (b in blocks) if (b.id != fixedId && b.id !in out) out.add(b.id)
+        // A block that is new in this version goes to its default place (right after the block before it), not to the end
+        for ((i, b) in blocks.withIndex()) if (b.id != fixedId && b.id !in out) {
+            val prev = blocks.getOrNull(i - 1)?.id
+            val at = if (prev == null) 0 else out.indexOf(prev) + 1
+            if (prev != null && at == 0) out.add(b.id) else out.add(at, b.id)
+        }
         if (fixedId != null) out.add(0, fixedId)
         return out
     }
@@ -84,6 +89,7 @@ private val HOME_BLOCKS = listOf(
     LayoutBlock("hero", "Große Slideshow", "Großes Bild oben mit aktuellen Filmen und Serien", fixed = true),
     LayoutBlock("tiles", "Kacheln", "Live TV, Filme, Serien, Favoriten und Meine Liste"),
     LayoutBlock("resume", "Weiterschauen", "Dort weitermachen, wo du aufgehört hast"),
+    LayoutBlock("tonight", "Tonight in Sports", "Live games and games starting soon, your teams first"),
     LayoutBlock("favch", "Meine Sender", "Deine Live-Favoriten als Reihe"),
     LayoutBlock("chnow", "Live TV gerade", "Was jetzt auf deinen Sendern läuft"),
     LayoutBlock("trend", "Top 10 heute", "Die beliebtesten Titel des Tages"),

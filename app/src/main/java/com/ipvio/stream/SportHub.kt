@@ -94,12 +94,15 @@ class HubCtx(val nav: HubNav, val live: List<Item>, private val onPlay: (Item, L
 private object HubMemory {
     /** Pages that were open when a live stream started (restored when the hub comes back). */
     var keep: List<HubPage> = emptyList()
-    var tab = 0
+    /** -1 = not chosen yet: opens on "My Teams" when favorites exist, otherwise the overview. */
+    var tab = -1
     var sport: String? = null
     var day = 0
 }
 
-private val HUB_TABS = listOf("Übersicht", "Live", "Spielplan", "Ligen", "Teams", "Favoriten", "Sender")
+private val HUB_TABS = listOf("Overview", "Live", "Schedule", "Leagues", "Teams", "My Teams", "Channels")
+/** Display order of the tabs (indices into [HUB_TABS]): My Teams first. */
+private val HUB_ORDER = listOf(5, 0, 1, 2, 3, 4, 6)
 
 /**
  * Sports Hub: Overview, Live, Schedule, Leagues, Teams, Favorites and the channel area (previous sports page).
@@ -113,6 +116,7 @@ fun SportHub(live: List<Item>, onPlay: (Item, List<Item>) -> Unit) {
     SportLeagues.init(ctx)
     SportHubFavs.init(ctx)
     SportFix.init(ctx)
+    if (HubMemory.tab < 0) HubMemory.tab = if (SportHubFavs.isEmpty()) 0 else 5
     var tab by remember { mutableIntStateOf(HubMemory.tab) }
     var sport by remember { mutableStateOf(HubMemory.sport) }
     var retry by remember { mutableIntStateOf(0) }
@@ -131,7 +135,7 @@ fun SportHub(live: List<Item>, onPlay: (Item, List<Item>) -> Unit) {
         val m = HashMap<String, List<SportData.Game>>()
         // Opening the hub again: the last loaded games appear at once (no "Loading games" wait), fresh ones replace them as they arrive
         val today = SportData.ymd(0, General.zone())
-        for (l in ls) SportData.peek(l, today)?.let { m[l.path] = it }
+        for (l in ls) SportData.peek(l, today)?.let { m[l.id] = it }
         val cached = m.values.flatten()
         value = SportFeed.State(cached, if (cached.isEmpty()) 0 else m.size, ls.size, false)
         coroutineScope {
@@ -139,7 +143,7 @@ fun SportHub(live: List<Item>, onPlay: (Item, List<Item>) -> Unit) {
                 launch {
                     while (true) {
                         val r = SportData.fetch(l, SportData.ymd(0, General.zone()), 15_000)
-                        m[l.path] = r
+                        m[l.id] = r
                         SportFeed.put(r)
                         val all = m.values.flatten()
                         value = SportFeed.State(all, m.size, ls.size, m.size == ls.size && all.isEmpty() && !SportData.lastOk)
@@ -167,7 +171,8 @@ fun SportHub(live: List<Item>, onPlay: (Item, List<Item>) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(dpx(10))
         ) {
             item(key = "scoreov") { FilterPill("Score-Overlay", SportAlerts.miniOn, aicon = AIcon.Live) { scoreDlg = true } }
-            itemsIndexed(HUB_TABS) { i, t ->
+            items(HUB_ORDER) { i ->
+                val t = HUB_TABS[i]
                 // The chosen tab is where the focus lands when coming from the sidebar (the channel tab has its own target)
                 val base = if (i == tab && tab != 6) Modifier.focusRequester(ContentFocus.req) else Modifier.trackFocus()
                 // Live tab: Down goes to the sport filter first (not to the competition row below it)

@@ -52,41 +52,53 @@ object SportData {
     const val KIND_CRICKET = 5
 
     /** [sport] = key of [SPORTS]; [kind] decides how the scoreboard is read. */
-    class League(val name: String, val path: String, val catName: String, val sport: String = "soccer", val kind: Int = KIND_TEAM)
+    class League(val name: String, val path: String, val catName: String, val sport: String = "soccer", val kind: Int = KIND_TEAM, val q: String = "") {
+        /** Unique scoreboard key: the same ESPN path can appear twice with a filter (e.g. College Football SEC and Top 25). */
+        val id: String get() = path + q
+    }
 
-    /** The ten sports of the hub in display order (key, German label). */
+    /** The sports of the hub in display order (NEONGRID: US sports first, then Futbol and the "More" sports). */
     class Sport(val key: String, val label: String)
 
     val SPORTS = listOf(
-        Sport("soccer", "Fußball"), Sport("basketball", "Basketball"), Sport("nfl", "NFL"), Sport("nhl", "NHL"),
-        Sport("tennis", "Tennis"), Sport("f1", "Formel 1"), Sport("mlb", "MLB"), Sport("ufc", "UFC"),
-        Sport("cricket", "Cricket"), Sport("golf", "Golf")
+        Sport("nfl", "NFL"), Sport("cfb", "College Football"), Sport("basketball", "NBA"), Sport("cbb", "College Basketball"),
+        Sport("mlb", "MLB"), Sport("cbase", "College Baseball"), Sport("soccer", "Futbol"),
+        Sport("ufc", "UFC"), Sport("golf", "Golf"), Sport("tennis", "Tennis")
     )
+
+    /** ESPN "groups" filter of the Southeastern Conference on the college scoreboards (default view: SEC, Top 25 one row below). */
+    private const val SEC_CFB = "&groups=8"
+    private const val SEC_CBB = "&groups=23"
 
     val LEAGUES = listOf(
-        League("Bundesliga", "soccer/ger.1", "Fußball"),
-        League("2. Bundesliga", "soccer/ger.2", "Fußball"),
-        League("Premier League", "soccer/eng.1", "Fußball"),
-        League("LaLiga", "soccer/esp.1", "Fußball"),
-        League("Serie A", "soccer/ita.1", "Fußball"),
-        League("Ligue 1", "soccer/fra.1", "Fußball"),
-        League("Champions League", "soccer/uefa.champions", "Fußball"),
-        League("Europa League", "soccer/uefa.europa", "Fußball"),
-        League("NBA", "basketball/nba", "Basketball", "basketball"),
         League("NFL", "football/nfl", "American Football", "nfl"),
-        League("College Football", "football/college-football", "American Football", "nfl"),
-        League("NHL", "hockey/nhl", "Eishockey", "nhl"),
+        League("College Football · SEC", "football/college-football", "American Football", "cfb", q = SEC_CFB),
+        League("College Football · Top 25", "football/college-football", "American Football", "cfb"),
+        League("NBA", "basketball/nba", "Basketball", "basketball"),
+        League("College Basketball · SEC", "basketball/mens-college-basketball", "Basketball", "cbb", q = SEC_CBB),
+        League("College Basketball · Top 25", "basketball/mens-college-basketball", "Basketball", "cbb"),
+        League("Women's College Basketball", "basketball/womens-college-basketball", "Basketball", "cbb"),
         League("MLB", "baseball/mlb", "Baseball", "mlb"),
-        League("ATP", "tennis/atp", "Tennis", "tennis", KIND_TENNIS),
-        League("WTA", "tennis/wta", "Tennis", "tennis", KIND_TENNIS),
-        League("Formel 1", "racing/f1", "Motorsport", "f1", KIND_RACE),
+        League("College Baseball", "baseball/college-baseball", "Baseball", "cbase"),
+        League("Premier League", "soccer/eng.1", "Fußball"),
+        League("Champions League", "soccer/uefa.champions", "Fußball"),
+        League("LaLiga", "soccer/esp.1", "Fußball"),
+        League("MLS", "soccer/usa.1", "Fußball"),
+        League("Liga MX", "soccer/mex.1", "Fußball"),
+        League("World Cup", "soccer/fifa.world", "Fußball"),
+        League("Serie A", "soccer/ita.1", "Fußball"),
+        League("Bundesliga", "soccer/ger.1", "Fußball"),
+        League("Ligue 1", "soccer/fra.1", "Fußball"),
+        League("Europa League", "soccer/uefa.europa", "Fußball"),
         League("UFC", "mma/ufc", "Kampfsport", "ufc", KIND_FIGHT),
         League("PGA Tour", "golf/pga", "Golf", "golf", KIND_GOLF),
-        League("Cricket", "cricket", "Rugby & Cricket", "cricket", KIND_CRICKET)
+        League("ATP", "tennis/atp", "Tennis", "tennis", KIND_TENNIS),
+        League("WTA", "tennis/wta", "Tennis", "tennis", KIND_TENNIS)
     )
 
-    /** Popular competitions for the overview (shown if active). */
-    val POPULAR = listOf("Premier League", "Champions League", "Bundesliga", "LaLiga", "NBA", "NFL", "NHL", "MLB")
+    /** Popular competitions for the overview (shown if active), most important first. */
+    val POPULAR = listOf("NFL", "College Football · SEC", "NBA", "College Basketball · SEC", "MLB", "College Baseball",
+        "Premier League", "Champions League", "MLS", "Liga MX", "World Cup")
 
     fun league(name: String): League? = LEAGUES.firstOrNull { it.name == name }
     fun leagueOf(g: Game): League? = league(g.league)
@@ -371,7 +383,7 @@ object SportData {
 
     private fun urlFor(l: League, ymd: String?): String = when (l.kind) {
         KIND_CRICKET -> "https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=cricket"
-        KIND_TEAM -> "https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=$ymd"
+        KIND_TEAM -> "https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard?dates=$ymd${l.q}"
         // Tennis, F1, UFC, golf: the scoreboard shows the current events; days are filtered afterwards
         else -> "https://site.api.espn.com/apis/site/v2/sports/${l.path}/scoreboard"
     }
@@ -389,7 +401,7 @@ object SportData {
      */
     suspend fun fetch(l: League, ymd: String, maxAgeMs: Long = 40_000): List<Game> = withContext(Dispatchers.IO) {
         val dayParam = l.kind == KIND_TEAM
-        val key = l.path + "|" + (if (dayParam) ymd else "now")
+        val key = l.id + "|" + (if (dayParam) ymd else "now")
         val all = load(l, key, if (dayParam) ymd else null, maxAgeMs)
         if (dayParam) all else all.filter { onDay(it, ymd, General.zone()) }
     }
@@ -397,7 +409,7 @@ object SportData {
     /** Last loaded games of [l] for [ymd] regardless of their age (null = never loaded): shown at once while fresh data loads. */
     fun peek(l: League, ymd: String): List<Game>? {
         val dayParam = l.kind == KIND_TEAM
-        val key = l.path + "|" + (if (dayParam) ymd else "now")
+        val key = l.id + "|" + (if (dayParam) ymd else "now")
         val all = synchronized(cache) { cache[key] }?.second ?: return null
         return if (dayParam) all else all.filter { onDay(it, ymd, General.zone()) }
     }
@@ -430,7 +442,7 @@ object SportData {
     }
 
     /** Was there ever an answer for this league and day? (Distinguishes "no games" from "not reachable".) */
-    fun hasData(l: League, ymd: String): Boolean = synchronized(cache) { cache.containsKey(l.path + "|" + (if (l.kind == KIND_TEAM) ymd else "now")) }
+    fun hasData(l: League, ymd: String): Boolean = synchronized(cache) { cache.containsKey(l.id + "|" + (if (l.kind == KIND_TEAM) ymd else "now")) }
 
     // ───────── Matching to your channels ─────────
 

@@ -376,7 +376,7 @@ private fun HubSportRow(label: String, count: Int, selected: Boolean, modifier: 
 /** Game card: status/kickoff, both teams with crest and score, below it the channel you have. */
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun GameCard(g: SportData.Game, chans: List<Item>, modifier: Modifier, onLong: () -> Unit = {}, showChans: Boolean = true, onClick: () -> Unit) {
+internal fun GameCard(g: SportData.Game, chans: List<Item>, modifier: Modifier, onLong: () -> Unit = {}, showChans: Boolean = true, onClick: () -> Unit) {
     var f by remember { mutableStateOf(false) }
     val sc by animateFloatAsState(if (f) focusScale(1.04f) else 1f, label = "game")
     val shape = RoundedCornerShape(DS.RadiusM)
@@ -513,5 +513,20 @@ private fun FixRow(label: String, modifier: Modifier, onClick: () -> Unit) {
             .padding(horizontal = dpx(12), vertical = dpx(10))
     ) {
         Text(label, color = Color.White, fontSize = spx(16), maxLines = 1, overflow = TextOverflow.Ellipsis, raw = true)
+    }
+}
+
+
+/** Home row "Tonight in Sports": OK on a game starts the channel that shows it, otherwise opens the Sports Hub. */
+@Composable
+internal fun TonightSportsRow(games: List<SportData.Game>, live: List<Item>, onPlay: (Item) -> Unit, onHub: () -> Unit) {
+    Column {
+        RowTitle("Tonight in Sports", null, null, raw = true, onAll = onHub)
+        LazyRow(contentPadding = PaddingValues(horizontal = dpx(29), vertical = dpx(12)), horizontalArrangement = Arrangement.spacedBy(dpx(14))) {
+            items(games, key = { it.key }) { g ->
+                val chs = remember(g.key, live) { SportWatch.channels(g, live) }
+                GameCard(g, chs, Modifier) { chs.firstOrNull()?.let(onPlay) ?: onHub() }
+            }
+        }
     }
 }

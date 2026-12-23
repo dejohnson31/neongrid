@@ -218,6 +218,13 @@ fun HomeScreen(
     // Black Cinema: curated catalog matched against the movies of all loaded playlists (off the main thread)
     var bcMatches by remember { mutableStateOf<List<BlackCinemaLogic.Match>>(emptyList()) }
     LaunchedEffect(movies) { bcMatches = withContext(Dispatchers.Default) { BlackCinemaLogic.match(BlackCinema.catalog(ctx), movies) } }
+    // Classic Cartoons (70s-90s): series and movies of all loaded playlists matched against the curated catalog
+    var ccMatches by remember { mutableStateOf<List<BlackCinemaLogic.Match>>(emptyList()) }
+    val onCartoons = tab == MenuLogic.CARTOONS
+    LaunchedEffect(movies, series, onCartoons) {
+        if (!onCartoons) return@LaunchedEffect   // matched only when the section is opened (series lists can be large)
+        ccMatches = withContext(Dispatchers.Default) { BlackCinemaLogic.match(ClassicCartoons.catalog(ctx), series + movies, setOf(Kind.SERIES, Kind.MOVIE)) }
+    }
     val watchList by remember(byId) { derivedStateOf { Library.watch.mapNotNull { byId[it] } } }
     val favLive by remember(byId) { derivedStateOf { Library.favs.mapNotNull { byId[it] }.filter { it.kind == Kind.LIVE } } }
     // Row lists that were built anew inside the rows on every recomposition
@@ -235,6 +242,19 @@ fun HomeScreen(
             runCatching { LiveGenre.split(live) }
             if (General.bundleLive) runCatching { LiveBundleLogic.bundle(live) }
             runCatching { SportWatch.prewarm(live) }
+        }
+    }
+    // NEONGRID: "Tonight in Sports" (only with live results switched on; refreshed every 2 minutes while Home is open)
+    val tonight by produceState(emptyList<SportData.Game>(), General.sportLive, tab) {
+        if (!General.sportLive || tab != 0) return@produceState
+        SportFavs.init(ctx); SportLeagues.init(ctx); SportHubFavs.init(ctx)
+        delay(4000)   // after the first screen is up
+        while (true) {
+            val g = SportTonight.load()
+            value = withContext(Dispatchers.Default) {
+                SportTonightLogic.pick(g, System.currentTimeMillis() / 1000, { SportHubFavs.isFavGame(it) }, { SportTonight.popularity(it) })
+            }
+            delay(120_000)
         }
     }
     // "Because you watched X": similar titles (TMDB) of the last started movie/series, matched against the own playlist
@@ -589,6 +609,7 @@ fun HomeScreen(
                                     "clock" -> { item(key = "clock") { ClockWidget() } }
                                     // Continue watching directly under the tiles: whoever watches a lot wants to continue in few clicks
                                     "resume" -> { if (resumeList.isNotEmpty()) item(key = "resume") { ResumeRow(resumeList, cardW, onResume) } }
+                                    "tonight" -> { if (tonight.isNotEmpty()) item(key = "tonight") { TonightSportsRow(tonight, live, onOpen) { onTab(MenuLogic.SPORT) } } }
                                     "favch" -> { if (favLive.isNotEmpty()) item(key = "favch") { ItemsRow("Meine Sender", favLive, cardW, onOpen) { onTab(3) } } }
                                     "chnow" -> { if (nowChannels.isNotEmpty()) item(key = "chnow") { ChannelNowRow("Live TV", nowChannels, onOpen) { onTab(3) } } }
                                     // Top 10 always as whole covers (independent of the picture setting)
@@ -738,34 +759,12 @@ fun HomeScreen(
                                 item(key = "vls") { CardGridRows(vs, CARD_POSTER, if (vm.isEmpty()) ContentFocus.req else null, onOpen) }
                             }
                         }
-                        MenuLogic.BLACK -> {
-                            item(key = "bctop") { header(Modifier) }
-                            if (bcMatches.isEmpty()) {
-                                item(key = "bce") {
-                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        EmptyState(AIcon.Star, "No Black Cinema titles found yet",
-                                            "Titles from your playlists that match the Black Cinema collection appear here. Add a playlist with movies, or reload your playlists.",
-                                            action = "Add playlist", actionModifier = Modifier.focusRequester(ContentFocus.req)) { onAdd() }
-                                    }
-                                }
-                            } else {
-                                val favs = bcMatches.filter { Library.isFav(it.item.id) }.map { it.item }
-                                val rows = ArrayList<Triple<String, String, List<Item>>>()   // key, title, items
-                                if (favs.isNotEmpty()) rows.add(Triple("bcfav", "My Favorites", favs))
-                                for ((label, l) in BlackCinemaLogic.byDecade(bcMatches)) rows.add(Triple("bcd$label", label, l.map { it.item }))
-                                for ((id, name) in BlackCinemaLogic.CATEGORIES) {
-                                    val items = bcMatches.filter { id in it.entry.cats }.sortedBy { it.entry.year }.map { it.item }
-                                    if (items.isNotEmpty()) rows.add(Triple("bcc$id", name, items))
-                                }
-                                rows.forEachIndexed { idx, (key, title, items) ->
-                                    item(key = key) {
-                                        ItemsRow(title, items, cardW, onOpen, firstReq = if (idx == 0) ContentFocus.req else null) {
-                                            onBrowse(BrowseReq("Black Cinema · $title", items, SORT_PLAYLIST))
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        MenuLogic.BLACK -> collectionSection("bc", "Black Cinema", bcMatches, BlackCinemaLogic.CATEGORIES, AIcon.Star,
+                            "Titles from your playlists that match the Black Cinema collection appear here. Add a playlist with movies, or reload your playlists.",
+                            header, cardW, onOpen, onBrowse, onAdd)
+                        MenuLogic.CARTOONS -> collectionSection("cc", "Classic Cartoons", ccMatches, ClassicCartoons.CATEGORIES, AIcon.Star,
+                            "Cartoons from the 70s, 80s and 90s that are in your playlists appear here, as series or movies. Add a playlist, or reload your playlists.",
+                            header, cardW, onOpen, onBrowse, onAdd)
                         else -> {
                             item(key = "settop") { header(Modifier) }
                             item { SettingsHub(onAdd, reload) }
@@ -1001,4 +1000,40 @@ private fun BillboardLayer(fade: () -> Float, item: State<Item?>, infoMod: Modif
     val bi = item.value
     BillboardBackdrop(bi, Modifier.fillMaxSize().graphicsLayer { alpha = fade() })
     bi?.let { BillboardInfo(it, infoMod.graphicsLayer { alpha = fade(); translationY = (1f - fade()) * 20.dp.toPx() }) }
+}
+
+
+/**
+ * A curated collection (Black Cinema, Classic Cartoons): My Favorites, one row per decade, one row per category.
+ * Only titles found in the user's own playlists are shown, so every card plays.
+ */
+private fun androidx.compose.foundation.lazy.LazyListScope.collectionSection(
+    prefix: String, name: String, matches: List<BlackCinemaLogic.Match>, categories: List<Pair<String, String>>, icon: AIcon, emptyText: String,
+    header: @Composable (Modifier) -> Unit, cardW: Int, onOpen: (Item) -> Unit, onBrowse: (BrowseReq) -> Unit, onAdd: () -> Unit
+) {
+    item(key = "${prefix}top") { header(Modifier) }
+    if (matches.isEmpty()) {
+        item(key = "${prefix}e") {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                EmptyState(icon, "No $name titles found yet", emptyText,
+                    action = "Add playlist", actionModifier = Modifier.focusRequester(ContentFocus.req)) { onAdd() }
+            }
+        }
+        return
+    }
+    val favs = matches.filter { Library.isFav(it.item.id) }.map { it.item }
+    val rows = ArrayList<Triple<String, String, List<Item>>>()   // key, title, items
+    if (favs.isNotEmpty()) rows.add(Triple("${prefix}fav", "My Favorites", favs))
+    for ((label, l) in BlackCinemaLogic.byDecade(matches)) rows.add(Triple("${prefix}d$label", label, l.map { it.item }))
+    for ((id, title) in categories) {
+        val items = matches.filter { id in it.entry.cats }.sortedBy { it.entry.year }.map { it.item }
+        if (items.isNotEmpty()) rows.add(Triple("${prefix}c$id", title, items))
+    }
+    rows.forEachIndexed { idx, (key, title, items) ->
+        item(key = key) {
+            ItemsRow(title, items, cardW, onOpen, firstReq = if (idx == 0) ContentFocus.req else null) {
+                onBrowse(BrowseReq("$name · $title", items, SORT_PLAYLIST))
+            }
+        }
+    }
 }
