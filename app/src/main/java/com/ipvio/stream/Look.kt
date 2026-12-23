@@ -21,7 +21,7 @@ class BgPreset(val name: String, val bg: Int, val surf: Int, val surf2: Int)
 object Look {
     /** Default design: light green #4ADE80 (highlight #86EFAC) on navy #0B0F19. */
     const val BRAND_GREEN = 0x00E5FF  // NEONGRID cyan
-    const val BRAND_GREEN_HI = 0xFF2BD6  // NEONGRID magenta glow
+    const val BRAND_GREEN_HI = 0xFF5CE1  // NEONGRID magenta glow
     const val BRAND_NAVY = 0x05060F  // NEONGRID void
     /** Default: IPVIO green on navy (round 13e: the design colors were removed again). */
     const val DEFAULT_ACCENT = 0

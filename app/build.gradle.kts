@@ -107,4 +107,6 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
 
     testImplementation("junit:junit:4.13.2")
+    // Real org.json for JVM unit tests (the Android stub returns empty values)
+    testImplementation("org.json:json:20240303")
 }
