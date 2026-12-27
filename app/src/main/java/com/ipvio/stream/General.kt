@@ -51,6 +51,8 @@ object General {
     var cardSize by mutableIntStateOf(2)
     /** Titles per row in rows, grid and categories ("View" button): 0 = automatic by card size. */
     var perRow by mutableIntStateOf(0)
+    /** NEONGRID: posters per row in the movie/series grid: 6, 8 (standard) or 10 */
+    var gridPerRow by mutableIntStateOf(8)
     /** Titles per row in the cinema view (separate from the grid, 0 = automatic) */
     var kinoPerRow by mutableIntStateOf(0)
     /** Preview when highlighting a title in the rows: 0 = info on the poster (card stays, nothing shifts), 1 = wide scene image (old). */
@@ -139,6 +141,7 @@ object General {
         fitY = p.getInt("fit_y", 0).coerceIn(0, 10)
         cardSize = p.getInt("card_size", 2).coerceIn(0, 2)
         perRow = p.getInt("per_row", 0).let { if (it == 0) 0 else it.coerceIn(3, 14) }
+        gridPerRow = p.getInt("grid_per_row", p.getInt("per_row", 0).let { if (it == 0) 8 else it }).coerceIn(3, 14)
         kinoPerRow = p.getInt("kino_per_row", 0).let { if (it == 0) 0 else it.coerceIn(3, 14) }
         cardArt = p.getInt("card_art", 0).coerceIn(0, 1)
         previewStyle = p.getInt("preview_style", 0).coerceIn(0, 1)
@@ -167,6 +170,7 @@ object General {
     fun setTextScale(c: Context, v: Int) { textScaleIdx = v.coerceIn(0, TEXT_SCALES.lastIndex); prefs(c).edit().putInt("text_scale", textScaleIdx).apply() }
     fun setAspect(c: Context, v: Int) { defaultAspect = v.coerceIn(0, ASPECT_NAMES.lastIndex); prefs(c).edit().putInt("aspect", defaultAspect).apply() }
     fun setKinoPerRow(c: Context, v: Int) { kinoPerRow = if (v == 0) 0 else v.coerceIn(3, 14); prefs(c).edit().putInt("kino_per_row", kinoPerRow).apply() }
+    fun setGridPerRow(c: Context, v: Int) { gridPerRow = v.coerceIn(3, 14); prefs(c).edit().putInt("grid_per_row", gridPerRow).apply() }
     fun setPerRow(c: Context, v: Int) { perRow = if (v == 0) 0 else v.coerceIn(3, 14); prefs(c).edit().putInt("per_row", perRow).apply() }
     fun setCardView(c: Context, size: Int, art: Int) {
         cardSize = size.coerceIn(0, 2); cardArt = art.coerceIn(0, 1)

@@ -315,12 +315,21 @@ var restoreIdx by remember { mutableIntStateOf(state.focused) }
                         // Titles per row: applies only here (grid and cinema) and in the categories list, not on the home screen
                         // Grid and cinema each have their own setting (cinema: covers always stay fully visible, at most smaller)
                         val kino = BrowsePrefs.cinema
-                        val pr = if (kino) listOf(0, 5, 6, 7, 8, 10, 12) else listOf(0, 4, 5, 6, 8, 10, 12)
-                        val prl = pr.map { if (it == 0) "Auto" else "$it" }
-                        val curV = if (kino) General.kinoPerRow else General.perRow
+                        val curV = if (kino) General.kinoPerRow else General.gridPerRow
+                        // Grid: three sizes; a value chosen in an earlier version stays listed until it is changed
+                        val pr = if (kino) listOf(0, 5, 6, 7, 8, 10, 12) else (listOf(6, 8, 10) + curV).distinct()
+                        val prl = pr.map {
+                            when {
+                                it == 0 -> "Auto"
+                                !kino && it == 6 -> "Comfortable (6)"
+                                !kino && it == 8 -> "Standard (8)"
+                                !kino && it == 10 -> "Compact (10)"
+                                else -> "$it"
+                            }
+                        }
                         val ci = pr.indexOf(curV).coerceAtLeast(0)
                         DropdownPill(if (kino) "Titel pro Zeile (Kino)" else "Titel pro Zeile", prl[ci], prl, ci, icon = FIcon.View) {
-                            if (kino) General.setKinoPerRow(ctx, pr[it]) else General.setPerRow(ctx, pr[it])
+                            if (kino) General.setKinoPerRow(ctx, pr[it]) else General.setGridPerRow(ctx, pr[it])
                         }
                     }
                 }
@@ -351,9 +360,9 @@ var restoreIdx by remember { mutableIntStateOf(state.focused) }
                 } else {
                     // Round 15: big covers as on the home screen, on longer highlight the card expands into a scene image with
                     // info (over the neighbors; in the right columns to the left). Column count follows "View" above.
-                    val g = cardGrid(maxWidth, perRow = General.perRow)
+                    val g = cardGrid(maxWidth, perRow = General.gridPerRow)
                     val land = General.cardArt == 1
-                    val ncols = if (land) intArrayOf(8, 6, 5)[General.cardSize.coerceIn(0, 2)] else if (General.perRow > 0) General.perRow else intArrayOf(10, 8, 6)[General.cardSize.coerceIn(0, 2)]
+                    val ncols = if (land) intArrayOf(8, 6, 5)[General.cardSize.coerceIn(0, 2)] else General.gridPerRow
                     val gap = if (land) g.gap else g.posterGap
                     val cardW = (maxWidth - gap * (ncols - 1)) / ncols
                     Box(Modifier.fillMaxSize()) {

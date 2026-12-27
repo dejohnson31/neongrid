@@ -342,7 +342,8 @@ object PlaylistStore {
         val m = XTREAM.find(url) ?: return emptyMap()
         val base = "${m.groupValues[1]}/player_api.php?username=${m.groupValues[2]}&password=${m.groupValues[3]}&action="
         val out = LinkedHashMap<String, Int>()
-        for (act in listOf("get_vod_categories", "get_series_categories", "get_live_categories")) {
+        val acts = if (M3uParser.liveOnly) listOf("get_live_categories") else listOf("get_vod_categories", "get_series_categories", "get_live_categories")
+        for (act in acts) {
             try {
                 // Read entry by entry instead of loading the whole answer as one string (less memory on Fire TV)
                 client.newCall(Request.Builder().url(base + act).build()).execute().use { r ->
@@ -381,6 +382,8 @@ object PlaylistStore {
     private fun tmp(f: File) = File(f.path + ".tmp")
 
     private fun deleteFiles(c: Context, url: String) {
+        // NEONGRID: saved Lite mode categories of this playlist
+        c.filesDir.listFiles()?.filter { it.name.startsWith("pl_" + key(url) + ".lite_") }?.forEach { it.delete() }
         if (url.startsWith("file://")) runCatching { File(java.net.URI(url)).takeIf { it.path.contains("/imports/") }?.delete() }
         val main = listOf(cacheFile(c, url), gzFile(c, url), rawFile(c, url), partFile(c, url), infoFile(c, url), Catchup.file(c, url))
         (main + main.map { tmp(it) }).forEach { runCatching { it.delete() } }
@@ -484,6 +487,14 @@ object PlaylistStore {
         }
         StalkerLogic.parse(u)?.let { return downloadStalker(c, u, it) }
         val acct = XtreamLogic.fromUrl(u) ?: return downloadList(c, u)
+        // NEONGRID Lite mode: the API can return live channels alone, get.php always sends everything
+        if (M3uParser.liveOnly) {
+            try {
+                return downloadApi(c, u, acct)
+            } catch (e: PlaylistError) {
+                return downloadList(c, u)
+            }
+        }
         // If get.php has already failed once for this login, use the API right away
         if (useApi(c, u)) return downloadApi(c, u, acct)
         val got = try {
@@ -538,7 +549,7 @@ object PlaylistStore {
         api.check = { if (cancelled()) throw CancellationException("abgebrochen") }
         val counter = CountingOut(FileOutputStream(part)) { bytesRead = it }
         try {
-            val n = OutputStreamWriter(BufferedOutputStream(counter, 1 shl 16), Charsets.UTF_8).use { w -> api.write(acct, w) }
+            val n = OutputStreamWriter(BufferedOutputStream(counter, 1 shl 16), Charsets.UTF_8).use { w -> api.write(acct, w, M3uParser.liveOnly) }
             if (n == 0) throw PlaylistError("Keine Sender in der Playlist gefunden.")
         } catch (e: Throwable) {
             part.delete()
@@ -811,12 +822,37 @@ object PlaylistStore {
         private set
     var liteLabel by mutableStateOf<String?>(null)
         private set
+    /** Last failed request: (isMovies, categoryId, a saved copy is still shown). null = no failure. */
+    var liteFailed by mutableStateOf<Triple<Boolean, String, Boolean>?>(null)
+        private set
+    private var liteRun = 0
 
     fun liteAcct(c: Context): XtreamLogic.Acct? = savedUrl(c)?.let { XtreamLogic.fromUrl(it) }
 
+    /** Saved copies live next to the playlist files: "pl_<key>.lite_..." */
+    private fun liteFile(c: Context, a: String) = File(c.filesDir, "pl_" + key(savedUrl(c).orEmpty()) + ".lite_" + a)
+    private fun liteName(movies: Boolean, catId: String) = (if (movies) "m_" else "s_") + catId.filter { it.isLetterOrDigit() }
+
+    /** Writes through a temporary file, so a crash never leaves half a saved copy. */
+    private fun liteSave(f: File, text: String) {
+        runCatching { val t = tmp(f); t.writeText(text); if (!t.renameTo(f)) t.delete() }
+    }
+
+    /** Category list saved by the last successful request (empty on first use). */
+    suspend fun liteSavedCats(c: Context, movies: Boolean): Map<String, String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val o = org.json.JSONObject(liteFile(c, if (movies) "cats_m" else "cats_s").readText())
+            o.keys().asSequence().associateWith { o.getString(it) }
+        }.getOrDefault(emptyMap())
+    }
+
+    /** Fresh category list from the provider; falls back to the saved one. */
     suspend fun liteCats(c: Context, movies: Boolean): Map<String, String> = withContext(Dispatchers.IO) {
         val a = liteAcct(c) ?: return@withContext emptyMap()
-        runCatching { xtreamApi().liteCategories(a, movies) }.getOrDefault(emptyMap())
+        val fresh = runCatching { xtreamApi().liteCategories(a, movies) }.getOrDefault(emptyMap())
+        if (fresh.isEmpty()) return@withContext liteSavedCats(c, movies)
+        liteSave(liteFile(c, if (movies) "cats_m" else "cats_s"), org.json.JSONObject(fresh).toString())
+        fresh
     }
 
     /** Last category the viewer opened in Lite mode: (isMovies, categoryId), or null. */
@@ -826,24 +862,63 @@ object PlaylistStore {
         return p.getBoolean("last_movies", true) to id
     }
 
-    suspend fun liteLoad(c: Context, movies: Boolean, catId: String, cats: Map<String, String>) {
+    /**
+     * Opens a category: the saved copy is shown at once, then updated from the provider if it is older than
+     * [LiteRules.MAX_AGE] (or [force]). A failed or suspicious answer never replaces what is already there.
+     */
+    suspend fun liteLoad(c: Context, movies: Boolean, catId: String, cats: Map<String, String>, force: Boolean = false) {
         val a = liteAcct(c) ?: return
+        val run = ++liteRun
         liteBusy = true
+        liteFailed = null
         try {
-            val items = withContext(Dispatchers.IO) {
-                runCatching {
-                    liteVod = emptyList()  // free the previous category first
-                    val text = xtreamApi().liteCategory(a, movies, catId, cats)
-                    M3uParser.parseLines(text.lineSequence(), emptySet(), null, allKinds = true).items
-                }.getOrDefault(emptyList())
+            val file = liteFile(c, liteName(movies, catId))
+            val saved = withContext(Dispatchers.IO) { runCatching { file.readText() }.getOrNull() }
+            var shownCount = 0
+            if (saved != null) {
+                val items = liteParse(saved)
+                if (run != liteRun) return
+                if (items.isNotEmpty()) {
+                    shownCount = items.size
+                    liteShow(c, movies, catId, cats[catId], items)
+                    if (!force && System.currentTimeMillis() - file.lastModified() < LiteRules.MAX_AGE) return
+                }
             }
-            liteVod = items
-            liteLabel = cats[catId]
-            // NEONGRID: remember this choice so it loads automatically next time the app opens
-            c.getSharedPreferences("neongrid_lite", Context.MODE_PRIVATE).edit()
-                .putString("last_cat", catId).putBoolean("last_movies", movies).apply()
-            rebuild(c)
-        } finally { liteBusy = false }
+            val text = withContext(Dispatchers.IO) {
+                try {
+                    xtreamApi().liteCategory(a, movies, catId, cats)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            }
+            if (run != liteRun) return
+            val items = if (text.isNullOrBlank()) emptyList() else liteParse(text)
+            if (run != liteRun) return
+            if (!LiteRules.accept(shownCount, items.size)) {
+                liteFailed = Triple(movies, catId, shownCount > 0)
+                return
+            }
+            withContext(Dispatchers.IO) { liteSave(file, text!!) }
+            if (run != liteRun) return
+            if (text != saved || shownCount == 0) liteShow(c, movies, catId, cats[catId], items)
+        } finally {
+            if (run == liteRun) liteBusy = false
+        }
+    }
+
+    private suspend fun liteParse(text: String): List<Item> = withContext(Dispatchers.Default) {
+        runCatching { M3uParser.parseLines(text.lineSequence(), emptySet(), null, allKinds = true).items }.getOrDefault(emptyList())
+    }
+
+    private fun liteShow(c: Context, movies: Boolean, catId: String, label: String?, items: List<Item>) {
+        liteVod = items
+        liteLabel = label
+        // NEONGRID: remember this choice so it loads automatically next time the app opens
+        c.getSharedPreferences("neongrid_lite", Context.MODE_PRIVATE).edit()
+            .putString("last_cat", catId).putBoolean("last_movies", movies).apply()
+        rebuild(c)
     }
 
     private fun rebuild(c: Context) {

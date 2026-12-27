@@ -149,9 +149,9 @@ private fun LiveControls(ctx: Context) {
                 LRow("Ansicht", listOf("Raster", "Kino"), if (BrowsePrefs.detail) 1 else 0) { BrowsePrefs.set(ctx, it == 1) }
                 // Titles per row: grid and cinema each have their own value (the same setting as the pill in "All movies")
                 val kino = BrowsePrefs.detail
-                val opts = if (kino) listOf(0, 5, 6, 7, 8, 10, 12) else listOf(0, 4, 5, 6, 8, 10, 12)
-                val cur = if (kino) General.kinoPerRow else General.perRow
-                fun set(v: Int) { if (kino) General.setKinoPerRow(ctx, v) else General.setPerRow(ctx, v) }
+                val opts = if (kino) listOf(0, 5, 6, 7, 8, 10, 12) else listOf(6, 8, 10)
+                val cur = if (kino) General.kinoPerRow else General.gridPerRow
+                fun set(v: Int) { if (kino) General.setKinoPerRow(ctx, v) else General.setGridPerRow(ctx, v) }
                 fun step(d: Int) = opts[((opts.indexOf(cur).let { if (it < 0) 0 else it }) + d).coerceIn(0, opts.lastIndex)]
                 LStep(if (kino) "Titel pro Zeile (Kino)" else "Titel pro Zeile", if (cur == 0) "Auto" else cur.toString(), { set(step(-1)) }, { set(step(1)) })
             }

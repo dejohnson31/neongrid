@@ -21,8 +21,14 @@ fun LiteBrowser() {
     var movieCats by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var seriesCats by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(Unit) {
-        movieCats = PlaylistStore.liteCats(ctx, true)
-        seriesCats = PlaylistStore.liteCats(ctx, false)
+        // Saved category lists first, so the last category opens without waiting for the provider
+        movieCats = PlaylistStore.liteSavedCats(ctx, true)
+        seriesCats = PlaylistStore.liteSavedCats(ctx, false)
+        val hadSaved = movieCats.isNotEmpty()
+        if (!hadSaved) {
+            movieCats = PlaylistStore.liteCats(ctx, true)
+            seriesCats = PlaylistStore.liteCats(ctx, false)
+        }
         // NEONGRID: load movies automatically on open - the last category used, or a default movie category.
         if (PlaylistStore.liteVod.isEmpty() && !PlaylistStore.liteBusy) {
             val last = PlaylistStore.liteLast(ctx)
@@ -38,15 +44,30 @@ fun LiteBrowser() {
                 }
             }
         }
+        if (hadSaved) {
+            movieCats = PlaylistStore.liteCats(ctx, true)
+            seriesCats = PlaylistStore.liteCats(ctx, false)
+        }
     }
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, top = 24.dp, end = 24.dp)) {
         Text("Lite mode: choose a category to load movies or series", color = Tok.TextHi, fontSize = 16.sp)
+        val failed = PlaylistStore.liteFailed
         val status = when {
+            PlaylistStore.liteBusy && PlaylistStore.liteLabel != null -> "Showing ${PlaylistStore.liteLabel}. Checking the provider …"
             PlaylistStore.liteBusy -> "Loading category …"
+            failed != null && failed.third -> "Could not update. Showing your saved copy."
+            failed != null -> "Could not load that category."
             PlaylistStore.liteLabel != null -> "Loaded: ${PlaylistStore.liteLabel} (${PlaylistStore.liteVod.size} titles). Open Movies or Series on the left."
             else -> "This device has limited memory, so one category is loaded at a time."
         }
         Text(status, color = Tok.TextMid, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+        if (failed != null && !PlaylistStore.liteBusy) {
+            SmallPill("Retry") {
+                scope.launch {
+                    PlaylistStore.liteLoad(ctx, failed.first, failed.second, if (failed.first) movieCats else seriesCats, force = true)
+                }
+            }
+        }
         CatRow("Movies", movieCats) { id -> scope.launch { PlaylistStore.liteLoad(ctx, true, id, movieCats) } }
         CatRow("Series", seriesCats) { id -> scope.launch { PlaylistStore.liteLoad(ctx, false, id, seriesCats) } }
     }
